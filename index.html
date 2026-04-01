@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>농도 계산기</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="농도 계산기" />
+  <meta name="theme-color" content="#ffffff" />
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --line: #e5e5ea;
+      --text: #111111;
+      --sub: #6e6e73;
+      --accent: #007aff;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    h1 {
+      margin: 10px 4px 20px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 92px 1fr 80px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .label {
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: right;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,122,255,0.12);
+    }
+
+    .unit {
+      font-size: 14px;
+      color: var(--sub);
+      text-align: left;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 14px 0 10px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 28px;
+    }
+
+    .result-label {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .result-value {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--accent);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .hint {
+      margin-top: 18px;
+      color: var(--sub);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 430px) {
+      .row {
+        grid-template-columns: 84px 1fr 74px;
+        gap: 8px;
+      }
+
+      input {
+        padding: 11px 12px;
+        font-size: 16px;
+      }
+
+      .unit {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>농도 계산기</h1>
+
+    <div class="card">
+      <div class="section-title">cc/hr → mcg/kg/min</div>
+
+      <div class="row">
+        <div class="label">약물 양</div>
+        <input id="drugAmount1" type="number" inputmode="decimal" step="any" />
+        <div class="unit">mg</div>
+      </div>
+
+      <div class="row">
+        <div class="label">수액 양</div>
+        <input id="fluidAmount1" type="number" inputmode="decimal" step="any" />
+        <div class="unit">cc</div>
+      </div>
+
+      <div class="row">
+        <div class="label">환자 체중</div>
+        <input id="weight1" type="number" inputmode="decimal" step="any" />
+        <div class="unit">kg</div>
+      </div>
+
+      <div class="row">
+        <div class="label">현재 속도</div>
+        <input id="rateCcHr1" type="number" inputmode="decimal" step="any" />
+        <div class="unit">cc/hr</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="result-row">
+        <div class="result-label">결과</div>
+        <div class="result-value" id="resultDose"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">mcg/kg/min → cc/hr</div>
+
+      <div class="row">
+        <div class="label">약물 양</div>
+        <input id="drugAmount2" type="number" inputmode="decimal" step="any" />
+        <div class="unit">mg</div>
+      </div>
+
+      <div class="row">
+        <div class="label">수액 양</div>
+        <input id="fluidAmount2" type="number" inputmode="decimal" step="any" />
+        <div class="unit">cc</div>
+      </div>
+
+      <div class="row">
+        <div class="label">환자 체중</div>
+        <input id="weight2" type="number" inputmode="decimal" step="any" />
+        <div class="unit">kg</div>
+      </div>
+
+      <div class="row">
+        <div class="label">현재 속도</div>
+        <input id="targetDose2" type="number" inputmode="decimal" step="any" />
+        <div class="unit">mcg/kg/min</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="result-row">
+        <div class="result-label">결과</div>
+        <div class="result-value" id="resultRate"></div>
+      </div>
+    </div>
+
+    <div class="hint">
+      계산식:<br>
+      mcg/kg/min = (cc/hr × 농도[mcg/cc]) ÷ (체중[kg] × 60)<br>
+      cc/hr = (mcg/kg/min × 체중[kg] × 60) ÷ 농도[mcg/cc]
+    </div>
+  </div>
+
+  <script>
+    const ids = [
+      "drugAmount1", "fluidAmount1", "weight1", "rateCcHr1",
+      "drugAmount2", "fluidAmount2", "weight2", "targetDose2"
+    ];
+
+    ids.forEach(id => {
+      document.getElementById(id).addEventListener("input", calculateAll);
+    });
+
+    function num(id) {
+      const v = document.getElementById(id).value.trim();
+      if (v === "") return null;
+      const n = parseFloat(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function calculateDose() {
+      const drugMg = num("drugAmount1");
+      const fluidCc = num("fluidAmount1");
+      const weightKg = num("weight1");
+      const rateCcHr = num("rateCcHr1");
+
+      if (
+        drugMg === null || fluidCc === null || weightKg === null || rateCcHr === null ||
+        drugMg <= 0 || fluidCc <= 0 || weightKg <= 0
+      ) {
+        return "";
+      }
+
+      const concentrationMcgPerCc = (drugMg * 1000) / fluidCc;
+      const dose = (rateCcHr * concentrationMcgPerCc) / (weightKg * 60);
+      return `${dose.toFixed(2)} mcg/kg/min`;
+    }
+
+    function calculateRate() {
+      const drugMg = num("drugAmount2");
+      const fluidCc = num("fluidAmount2");
+      const weightKg = num("weight2");
+      const targetDose = num("targetDose2");
+
+      if (
+        drugMg === null || fluidCc === null || weightKg === null || targetDose === null ||
+        drugMg <= 0 || fluidCc <= 0 || weightKg <= 0
+      ) {
+        return "";
+      }
+
+      const concentrationMcgPerCc = (drugMg * 1000) / fluidCc;
+      const rate = (targetDose * weightKg * 60) / concentrationMcgPerCc;
+      return `${rate.toFixed(3)} cc/hr`;
+    }
+
+    function calculateAll() {
+      document.getElementById("resultDose").textContent = calculateDose();
+      document.getElementById("resultRate").textContent = calculateRate();
+    }
+
+    calculateAll();
+  </script>
+</body>
+</html>
